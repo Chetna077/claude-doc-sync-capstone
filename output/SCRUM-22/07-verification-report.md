@@ -2,20 +2,22 @@ Jira: SCRUM-22 (https://chetnadeshwal24.atlassian.net/browse/SCRUM-22)
 
 Model: Haiku 5.5 (claude-haiku-5-5)
 
-<!-- test-count: 90 -->
+<!-- test-count: 147 -->
 
 # Verification report: SCRUM-22
 
-**In one line:** PASS. `npm test` runs 90 tests: 89 pass, 0 fail, 1 skipped (a symlink test that cannot run here, EPERM). The CLI shows the real author on this repo and `Not Found` outside a repo.
+**In one line:** PASS. `npm test` runs 147 tests on the committed code: 146 pass, 0 fail, 1 skipped (a symlink test that cannot run here, EPERM). The CLI shows the real author on this repo and `Not Found` outside a repo.
 
-Parent: SCRUM-17. Branch: feature/SCRUM-22-implementation. Commit and pull request: Not Found (none made; the work is uncommitted).
+Parent: SCRUM-17. Branch: feature/SCRUM-22-implementation. Commit: 462a327. Pull request: https://github.com/Chetna077/claude-doc-sync-capstone/pull/4.
+
+**Re-verified on the committed code.** The first run (90 tests) was made in a working tree where seven test files were deleted by the unmerged cleanup. This branch still holds them, so CI runs 147. The numbers below are from the re-run on the committed code.
 
 ## 1. Test run (`npm test`)
 
 | Item | Result |
 |---|---|
-| Tests | 90 |
-| Pass | 89 |
+| Tests | 147 |
+| Pass | 146 |
 | Fail | 0 |
 | Cancelled | 0 |
 | Skipped | 1 (`samePath: a symlink to the same file is true`, "cannot create symlink here (EPERM)") |
@@ -24,14 +26,14 @@ Parent: SCRUM-17. Branch: feature/SCRUM-22-implementation. Commit and pull reque
 The five SCRUM-22 tests all pass: real repo shows the author, folder that is not a repo, repo with no commits, git not on PATH, and wrong case `{{LAST_COMMIT_AUTHOR}}`. The real output ends with:
 
 ```
-ℹ tests 90
-ℹ pass 89
+ℹ tests 147
+ℹ pass 146
 ℹ fail 0
 ℹ cancelled 0
 ℹ skipped 1
 ```
 
-Seven test files are deleted in the working tree. They are not part of SCRUM-22, and the count of 90 reflects that. The seven are `cli.edge`, `atlassian-write-guard`, `read-guard`, `trim-mcp-output`, `run.edge`, `packageJsonResolvers.edge` and `templateEngine.edge`.
+Seven test files (`cli.edge`, `atlassian-write-guard`, `read-guard`, `trim-mcp-output`, `run.edge`, `packageJsonResolvers.edge` and `templateEngine.edge`) were removed by the cleanup on branch `chore/framework-cleanup` (commit `bfd6906`), which is not merged into this branch. They are still here and in the 147 count. They are not part of SCRUM-22. When that cleanup is merged, the count drops to 90 and this marker must be updated then.
 
 ## 2. Manual check (the CLI)
 
@@ -63,20 +65,21 @@ No value was guessed or carried over from another repo.
 
 The five Low findings from step 6 go to Known Limitations in step 8, as the human decided. They are not re-tested here. The main one is that a folder inside a larger git repo reports the parent repo's author (design review finding 1).
 
-## 5. `npm run verify`
+## 5. Documented test count check
+
+This branch has no `verify` script in `package.json` and no skills check, so `npm run verify` cannot run here. The count check is run directly, the same way CI runs it: `node scripts/check-doc-counts.js latest`.
 
 Result: PASS, exit 0.
 
 ```
-skills-check: OK (4 skills, all listed skills exist)
-check-doc-counts: OK (90 tests, matches output/SCRUM-22/07-verification-report.md)
+check-doc-counts: OK (147 tests, matches output/SCRUM-22/07-verification-report.md)
 ```
 
 A Node `DEP0190` deprecation warning also prints. It comes from the `shell: true` option in `scripts/check-doc-counts.js`, not from the SCRUM-22 change, and it does not change the result.
 
 ## Verdict
 
-PASS. Tests pass with one symlink test skipped (EPERM). The manual check and the placeholder check match real data. Waiting for human approval.
+PASS. 147 tests on the committed code: 146 pass, one symlink test skipped (EPERM). The manual check and the placeholder check match real data. Waiting for human approval.
 
 ## Tools used
 

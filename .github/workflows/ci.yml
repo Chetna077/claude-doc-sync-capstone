@@ -52,4 +52,4 @@ jobs:
       - name: Validate agent skills are wired
         run: bash .claude/hooks/scripts/validate-skills.sh .claude
       - name: Verify documented test count is current
-        run: node scripts/check-doc-counts.js generatedDocs/verification-report.md
+        run: node scripts/check-doc-counts.js latest
