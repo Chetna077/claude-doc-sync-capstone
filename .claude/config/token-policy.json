@@ -1,0 +1,325 @@
+{
+  "_note": "Token rules. Each rule compares a measured number with a value (operator: > >= < <= == !=) and then declines or warns. Hooks hard-code none of it. BEFORE rules run in before-hook.js, AFTER rules in after-hook.js. action: decline (block) | ask (the human must approve first) | warn | off. Tokens are estimated as characters / chars_per_token.",
+  "chars_per_token": 4,
+  "logs_dir": ".claude/logs",
+  "secret_pattern": "(AKIA[0-9A-Z]{16}|ghp_[A-Za-z0-9]{36}|-----BEGIN [A-Z ]*PRIVATE KEY-----|(?i)api[_-]?key[\"\\x27]?\\s*[:=]\\s*[\"\\x27][A-Za-z0-9]{16,})",
+  "rules": [
+    {
+      "name": "read_too_large",
+      "when": "before",
+      "tools": "^Read$",
+      "metric": "file_tokens",
+      "operator": ">",
+      "value": 25000,
+      "unless_input_has": [
+        "offset",
+        "limit"
+      ],
+      "action": "decline",
+      "message": "{target} is about {actual} tokens (limit {value}).",
+      "hint": "Re-run Read with offset and limit, or use Grep."
+    },
+    {
+      "name": "read_window_too_small",
+      "when": "before",
+      "tools": "^Read$",
+      "metric": "field",
+      "field": "limit",
+      "operator": "<",
+      "value": 10,
+      "action": "decline",
+      "message": "A read window of {actual} lines is too small (minimum {value}).",
+      "hint": "Read at least 10 lines at a time."
+    },
+    {
+      "name": "vendored_paths",
+      "when": "before",
+      "tools": "^Read$",
+      "target": "path",
+      "match": "(^|/)(node_modules|\\.git|coverage)(/|$)",
+      "action": "decline",
+      "message": "{target} is vendored/generated content.",
+      "hint": "Search it with Grep for the exact symbol instead."
+    },
+    {
+      "name": "lockfiles",
+      "when": "before",
+      "tools": "^Read$",
+      "target": "path",
+      "match": "(package-lock\\.json|yarn\\.lock|pnpm-lock\\.yaml)$",
+      "action": "decline",
+      "message": "{target} is a lockfile.",
+      "hint": "Use Grep for the specific package."
+    },
+    {
+      "name": "binary_or_image",
+      "when": "before",
+      "tools": "^Read$",
+      "target": "path",
+      "match": "\\.(docx|xlsx|pptx|zip|gz|tar|tgz|exe|dll|min\\.js|min\\.css|map|png|jpe?g|gif|bmp|webp|ico|pdf|mp4|mov)$",
+      "action": "decline",
+      "message": "{target} is a binary, image or minified file.",
+      "hint": "It cannot be read usefully as text."
+    },
+    {
+      "name": "grep_limit_too_large",
+      "when": "before",
+      "tools": "^Grep$",
+      "metric": "field",
+      "field": "head_limit",
+      "operator": ">",
+      "value": 500,
+      "action": "decline",
+      "message": "head_limit {actual} is above the maximum {value}.",
+      "hint": "Use a smaller head_limit."
+    },
+    {
+      "name": "atlassian_write_too_large",
+      "when": "before",
+      "tools": "^mcp__.*atlassian.*__(create|edit|update|add|transition|delete)",
+      "metric": "payload_tokens",
+      "operator": ">",
+      "value": 2000,
+      "action": "decline",
+      "message": "{tool} payload is about {actual} tokens (limit {value}).",
+      "hint": "Send only the changed field or one short comment."
+    },
+    {
+      "name": "atlassian_comment_too_large",
+      "when": "before",
+      "tools": "^mcp__.*atlassian.*comment",
+      "metric": "payload_tokens",
+      "operator": ">",
+      "value": 500,
+      "action": "decline",
+      "message": "{tool} payload is about {actual} tokens (limit {value}).",
+      "hint": "Keep a comment short: a result and a link, not a document."
+    },
+    {
+      "name": "atlassian_attachment_or_image",
+      "when": "before",
+      "tools": "^mcp__.*atlassian",
+      "target": "tool",
+      "match": "attachment|download|image",
+      "action": "decline",
+      "message": "{tool} fetches an attachment or image.",
+      "hint": "Link to it or describe it in one line."
+    },
+    {
+      "name": "confluence_space_listing",
+      "when": "before",
+      "tools": "^mcp__.*atlassian",
+      "target": "tool",
+      "match": "getPagesInConfluenceSpace|getConfluenceSpaces",
+      "action": "warn",
+      "message": "{tool} lists a whole space.",
+      "hint": "Fetch one page by id instead."
+    },
+    {
+      "name": "bash_unbounded_output",
+      "when": "before",
+      "tools": "^Bash$",
+      "target": "command",
+      "match": [
+        "^\\s*git\\s+log(?!.*(\\s-\\d+|\\s-n\\s*\\d+|--max-count))",
+        "\\bls\\s+-\\w*R",
+        "\\bfind\\s+/\\s",
+        "\\bnpm\\s+ls\\b",
+        "\\bcat\\s+\\S*(package-lock\\.json|yarn\\.lock|\\.min\\.js)"
+      ],
+      "action": "decline",
+      "message": "This command can print an unbounded amount.",
+      "hint": "Limit the output (for example git log -n 5) or search with Grep."
+    },
+    {
+      "name": "duplicate_call",
+      "when": "before",
+      "tools": ".*",
+      "metric": "call_count",
+      "operator": ">",
+      "value": 30,
+      "action": "decline",
+      "message": "{tool} was called with this exact input {actual} times (limit {value}).",
+      "hint": "Reuse the earlier result."
+    },
+    {
+      "name": "session_budget_exceeded",
+      "when": "before",
+      "tools": ".*",
+      "exclude_tools": "^(Write|Edit)$",
+      "metric": "session_tokens",
+      "operator": ">=",
+      "value": 200000,
+      "action": "decline",
+      "message": "About {actual} tokens used this session (budget {value}).",
+      "hint": "Ask the human before continuing."
+    },
+    {
+      "name": "session_budget_warning",
+      "when": "before",
+      "tools": ".*",
+      "metric": "session_tokens",
+      "operator": ">=",
+      "value": 160000,
+      "action": "warn",
+      "message": "About {actual} tokens used this session (warning at {value}).",
+      "hint": "Plan the remaining steps carefully."
+    },
+    {
+      "name": "atlassian_result_too_large",
+      "when": "after",
+      "tools": "^mcp__.*atlassian",
+      "metric": "result_tokens",
+      "operator": ">",
+      "value": 1500,
+      "action": "decline",
+      "message": "The result is about {actual} tokens (limit {value}).",
+      "hint": "Request fewer fields or a single page and ask again."
+    },
+    {
+      "name": "tool_result_large",
+      "when": "after",
+      "tools": ".*",
+      "exclude_tools": "atlassian",
+      "metric": "result_tokens",
+      "operator": ">",
+      "value": 4000,
+      "action": "warn",
+      "message": "{tool} returned about {actual} tokens (limit {value}).",
+      "hint": "Narrow the command or use Grep with a limit."
+    },
+    {
+      "name": "tool_result_huge",
+      "when": "after",
+      "tools": ".*",
+      "exclude_tools": "atlassian",
+      "metric": "result_tokens",
+      "operator": ">",
+      "value": 12000,
+      "action": "decline",
+      "message": "{tool} returned about {actual} tokens (limit {value}).",
+      "hint": "Discard this result and repeat the call with a narrower command or a limit."
+    },
+    {
+      "name": "empty_result",
+      "when": "after",
+      "tools": ".*",
+      "metric": "result_tokens",
+      "operator": "<",
+      "value": 2,
+      "action": "warn",
+      "message": "{tool} returned an empty result.",
+      "hint": "Do not repeat the same call; change the query."
+    },
+    {
+      "name": "embedded_data_in_result",
+      "when": "after",
+      "tools": ".*",
+      "target": "result",
+      "match": "data:[a-z]+/[a-z0-9.+-]+;base64,",
+      "action": "warn",
+      "message": "The result contains embedded data.",
+      "hint": "Do not request images or base64 data."
+    },
+    {
+      "name": "approve_atlassian_write",
+      "when": "before",
+      "tools": "^mcp__.*atlassian.*__(create|edit|update|add|transition|delete)",
+      "target": "tool",
+      "match": ".",
+      "action": "ask",
+      "message": "{tool} writes to Jira or Confluence.",
+      "hint": "Human approval required."
+    },
+    {
+      "name": "approve_git_commit_push",
+      "when": "before",
+      "tools": "^Bash$",
+      "target": "command",
+      "match": "\\bgit\\s+(commit|push|merge|rebase|reset\\s+--hard|clean)\\b",
+      "action": "ask",
+      "message": "This command changes git history or the remote.",
+      "hint": "Human approval required."
+    },
+    {
+      "name": "approve_pull_request_tool",
+      "when": "before",
+      "tools": "^mcp__.*github.*(create|merge|update).*pull",
+      "target": "tool",
+      "match": ".",
+      "action": "ask",
+      "message": "{tool} changes a pull request.",
+      "hint": "Human approval required."
+    },
+    {
+      "name": "approve_pull_request_cli",
+      "when": "before",
+      "tools": "^Bash$",
+      "target": "command",
+      "match": "\\bgh\\s+pr\\s+(create|merge|edit)\\b",
+      "action": "ask",
+      "message": "This command changes a pull request.",
+      "hint": "Human approval required."
+    },
+    {
+      "name": "approve_destructive_command",
+      "when": "before",
+      "tools": "^Bash$",
+      "target": "command",
+      "match": "\\brm\\s+-\\w*[rf]|Remove-Item|\\bdel\\s+/",
+      "action": "ask",
+      "message": "This command deletes files.",
+      "hint": "Human approval required."
+    },
+    {
+      "name": "done_atlassian_write",
+      "when": "after",
+      "tools": "^mcp__.*atlassian.*__(create|edit|update|add|transition|delete)",
+      "target": "tool",
+      "match": ".",
+      "action": "warn",
+      "message": "Risky operation was executed: {tool} writes to Jira or Confluence.",
+      "hint": "Recorded after the human approved it."
+    },
+    {
+      "name": "done_git_commit_push",
+      "when": "after",
+      "tools": "^Bash$",
+      "target": "command",
+      "match": "\\bgit\\s+(commit|push|merge|rebase|reset\\s+--hard|clean)\\b",
+      "action": "warn",
+      "message": "Risky operation was executed: This command changes git history or the remote.",
+      "hint": "Recorded after the human approved it."
+    },
+    {
+      "name": "done_pull_request_tool",
+      "when": "after",
+      "tools": "^mcp__.*github.*(create|merge|update).*pull",
+      "target": "tool",
+      "match": ".",
+      "action": "warn",
+      "message": "Risky operation was executed: {tool} changes a pull request.",
+      "hint": "Recorded after the human approved it."
+    },
+    {
+      "name": "done_pull_request_cli",
+      "when": "after",
+      "tools": "^Bash$",
+      "target": "command",
+      "match": "\\bgh\\s+pr\\s+(create|merge|edit)\\b",
+      "action": "warn",
+      "message": "Risky operation was executed: This command changes a pull request.",
+      "hint": "Recorded after the human approved it."
+    },
+    {
+      "name": "done_destructive_command",
+      "when": "after",
+      "tools": "^Bash$",
+      "target": "command",
+      "match": "\\brm\\s+-\\w*[rf]|Remove-Item|\\bdel\\s+/",
+      "action": "warn",
+      "message": "Risky operation was executed: This command deletes files.",
+      "hint": "Recorded after the human approved it."
+    }
+  ]
+}

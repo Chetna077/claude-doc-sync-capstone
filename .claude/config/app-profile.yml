@@ -1,4 +1,5 @@
 # Single source of truth for app facts. Agents read this; they never scan source to guess.
+# Commands can be anything (unit, build, ...). Agents and the command file refer to these keys; they never hard-code them.
 app:
   name: claude-doc-sync
   description: CLI that fills {{Placeholder}} tokens from package.json and git metadata; unverifiable values become "Not Found".
@@ -6,16 +7,23 @@ app:
   runtime_dependencies: none
 commands:
   install: "npm install"
-  test: "npm test"
-  e2e: "npm run test:e2e"
+  test: "npm test"            # unit, integration and CLI tests
+  unit: "npm test"
+  build: "npm run build"
+  deploy: "npm run deploy:local"
   run: "node bin/claude-doc-sync.js --template <template.md> --repo <repo-path> --out <output.md>"
 github:
   repo: https://github.com/Chetna077/claude-doc-sync-capstone
   main_branch: master
   feature_branch: feature/implementation
+  auth: "GITHUB_TOKEN environment variable (a Personal Access Token, PAT: an authorization key with repo scope). Never written to a file."
 jira:
   site: https://chetnadeshwal24.atlassian.net
-  project_key: SCRUM
+  default_issue_type: Task    # /create-story uses it when TYPE is not given
+  project_key: SCRUM          # /run-pipeline takes <project_key>-<number>
+  auth: "Sign in through the Atlassian MCP (OAuth in the browser). No key is stored."
 confluence:
   site: https://chetnadeshwal24.atlassian.net/wiki
-docs_dir: generatedDocs
+  auth: "Same Atlassian MCP sign-in as Jira."
+source_dirs: [src, bin]   # the code the documents describe; the after hook warns when it is newer than output_dir
+output_dir: output          # step 9 gathers the whole run here, in a folder named after the story key

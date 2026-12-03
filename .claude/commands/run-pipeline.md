@@ -1,24 +1,47 @@
 ---
-description: One-command start for the Agentic SDLC on a Jira story. Hands control to the master-sdlc agent.
-argument-hint: "[SCRUM-<number>] (or leave blank to browse the backlog)"
+description: Runs the agentic SDLC pipeline on one Jira story, with an approval after every step. Hands control to the master-sdlc agent.
+argument-hint: "<JIRA-ID>  (blank = list the Jira backlog and ask)"
 ---
 
-# Run the Pipeline
+# /run-pipeline <JIRA-ID>
 
-Kick off the full lifecycle — Requirements → Architecture → Design Review → Implementation Planning → Implementation → Code Review → Verify → PR — for a single story, then sync a summary to Confluence.
+## 1. Set the variables
 
-## Before you start
-Make sure `.claude/config/app-profile.yml` is filled in. The pipeline reads every app fact from there and never scans source to guess. MCP servers in `.mcp.json` (Atlassian, GitHub) must be connected; set `GITHUB_TOKEN` in your environment.
+```
+STORY         = $1, trimmed and upper-cased          # e.g. "scrum-18 " -> SCRUM-18
+PIPELINE_FILE = .claude/config/pipeline.yml          # step order and approval gate
+PROFILE_FILE  = .claude/config/app-profile.yml       # commands, output_dir, jira.project_key
+OUTPUT_DIR    = <output_dir from PROFILE_FILE>/<STORY>/
+TOKEN_VAR     = GITHUB_TOKEN                         # only checked for "set", never printed
+```
 
-## How to use
-- Pass a story id like `SCRUM-2`, or leave blank to browse the backlog.
-- The story can also live in a Confluence page or a Word doc.
+## 2. Check the input
 
-## What runs
-1. Launch the **master-sdlc** agent (`.claude/agents/master-sdlc.md`); it drives every stage.
-2. Steps 1–4 write requirements, architecture, design review and implementation plan into `generatedDocs/`, each with chat approval.
-3. Steps 5–8 implement, review, verify and publish: code and tests, code review, verification report, and the PR with changelog and Confluence summary.
+- `STORY` blank: list the open stories of the Jira project (key, title, status, at most 20) and ask which one to run. Stop until the human answers.
+- `STORY` must match `<jira.project_key from PROFILE_FILE>-<number>`. If it does not, show the expected format and stop.
 
-Nothing is committed, posted or published without your explicit okay.
+## 3. Preflight (all must pass, otherwise stop and list every failure)
 
-Launch the `master-sdlc` agent now for this story: **$ARGUMENTS** (if blank, start in backlog-browse mode).
+- `PIPELINE_FILE` and `PROFILE_FILE` exist, and `PROFILE_FILE` has `jira.project_key` and `output_dir`.
+- Environment variable `TOKEN_VAR` is set (check only that it is set; never print its value).
+- The Atlassian (Jira) connection is active.
+
+## 4. Launch
+
+Launch the `master-sdlc` agent with `STORY`, `PIPELINE_FILE`, `PROFILE_FILE` and `OUTPUT_DIR`. It runs every step in `PIPELINE_FILE` for `STORY`, in order, writes each document to `OUTPUT_DIR`, and stops for the human's approval after each step. A failed step stops the run; no step is skipped silently.
+
+## 5. Finish
+
+When the last step is approved, print a summary table: step, output file, human decision.
+
+## Example
+
+| You type | STORY | OUTPUT_DIR |
+|---|---|---|
+| `/run-pipeline SCRUM-18` | `SCRUM-18` | `output/SCRUM-18/` |
+| `/run-pipeline scrum-18` | `SCRUM-18` | `output/SCRUM-18/` |
+| `claude "/run-pipeline SCRUM-18"` (command line) | `SCRUM-18` | `output/SCRUM-18/` |
+| `/run-pipeline` | blank | lists open stories and asks |
+| `/run-pipeline ABC-5` (wrong project) | invalid | stops with the expected format |
+
+Prerequisites (`GITHUB_TOKEN`, Atlassian sign-in) are in `README.md`.

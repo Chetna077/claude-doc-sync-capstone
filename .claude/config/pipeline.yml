@@ -1,0 +1,15 @@
+# The pipeline definition: only the order and the gate. Nothing else is hard-coded in the command or the agents.
+# Each agent's header names its own tools, model, skills, instructions, output document and template.
+# /run-pipeline and the master-sdlc agent read this file. Add, remove or reorder a step here.
+# The last step writes the execution report and shows it at the end.
+steps:
+  - step1-requirements
+  - step2-architecture
+  - step3-design-review
+  - step4-impl-plan
+  - step5-implementation
+  - step6-code-review
+  - step7-verification
+  - step8-pr-agent
+  - step9-output-report
+gate: "After each step the agent shows the output path and a three-line summary and asks: Approve, change, or stop?"

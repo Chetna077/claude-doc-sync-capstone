@@ -78,10 +78,10 @@ produces a filled `out.md` with real values pulled from this project's own
 
 ## Design
 
-See [`requirements.md`](generatedDocs/requirements.md),
-[`architecture.md`](generatedDocs/architecture.md),
-[`design-review.md`](generatedDocs/design-review.md), and
-[`impl-plan.md`](generatedDocs/impl-plan.md)
+See [`requirements.md`](output/SCRUM-18/01-requirements.md),
+[`architecture.md`](output/SCRUM-18/02-architecture.md),
+[`design-review.md`](output/SCRUM-18/03-design-review.md), and
+[`impl-plan.md`](output/SCRUM-18/04-impl-plan.md)
 for the full requirements-through-implementation trail.
 
 ## Development
@@ -93,31 +93,92 @@ npm test
 ```
 
 The tool has no runtime `dependencies`; the runtime code and the unit,
-integration and CLI tests rely solely on Node.js built-in modules. The only
-`devDependency` is `@playwright/test`, used by `npm run test:e2e`.
+integration and CLI tests rely solely on Node.js built-in modules. There are no
+`devDependencies` either.
 
 ## Agentic SDLC pipeline (Claude Code)
 
-<!-- agentic-pipeline -->
-```mermaid
-flowchart LR
-  P[/run-pipeline SCRUM-n/] --> M{{master-sdlc}}
-  M --> S1[step1 requirements] --> S2[step2 architecture] --> S3[step3 design review] --> S4[step4 plan]
-  S4 --> S5[step5 implement] --> S6[step6 code review] --> S7[step7 verify] --> S8[step8 PR]
-  H((Human approval)) -.-> S1 & S3 & S5 & S8
+One command, `/run-pipeline <JIRA-ID>`, runs nine agents on a Jira story. A human approves after every step. Everything the run produces is stored by Jira ID, in step order, in `output/<JIRA-ID>/`.
+
+### Prerequisites
+
+* Claude Code (run `claude` in this folder), Node.js 20+, Git.
+* `GITHUB_TOKEN`: a Personal Access Token (an authorization key, repo scope) set as an environment variable. It is never written to a file.
+* Atlassian: sign in through the Atlassian MCP when Claude Code asks. No key is stored.
+
+### Running
+
+| Where | Command |
+|---|---|
+| Claude Code chat | `/run-pipeline SCRUM-18` |
+| Command line | `claude "/run-pipeline SCRUM-18"` (through CodeMie: `codemie-claude "/run-pipeline SCRUM-18"`) |
+| Backlog (no key) | `/run-pipeline` lists the Jira backlog and asks which story to run |
+| Create a story (no chat) | `claude "/create-story SUMMARY='...' DESCRIPTION='...' AC='one \| two' PARENT=SCRUM-17"`; the human approves before Jira is written |
+| Unit tests | `npm test` |
+| Effective configuration | `npm run config` |
+| Quality gate | `npm run verify` |
+
+The command sets its variables first (`STORY`, `PIPELINE_FILE`, `PROFILE_FILE`, `OUTPUT_DIR`, `TOKEN_VAR`), checks the Jira ID, runs a preflight, then launches `master-sdlc`. `/run-pipeline SCRUM-18` gives `STORY=SCRUM-18` and `OUTPUT_DIR=output/SCRUM-18/`.
+
+### Configuration
+
+Nothing is hard-coded in the command or in the agents. Each value has one home:
+
+| What | Where |
+|---|---|
+| Step order and the approval gate | `.claude/config/pipeline.yml` |
+| App facts, commands (`unit`, `build`, ...), folders, authorization notes | `.claude/config/app-profile.yml` |
+| Token limits (greater than, less than, matches, ask) | `.claude/config/token-policy.json` |
+| Model, tools, skills, instructions, output document, template of one agent | the header of `.claude/agents/<step>.md` |
+| Tools one skill needs | `allowed-tools` in `.claude/skills/<skill>/SKILL.md` |
+| MCP servers | `.mcp.json` |
+
+Override switches: `TOKEN_SAVER=off`, `TOKEN_SAVER_LOG=off`, `TOKEN_POLICY_FILE=<other policy file>`.
+
+**See the effective values:** `npm run config` prints the step order with each agent's model, tools, skills and output, the commands, the folders, whether `GITHUB_TOKEN` is set (never its value), and every token rule. Run it before a pipeline run.
+
+### Output (by Jira ID)
+
+| Output | Path | Used by |
+|---|---|---|
+| Jira story as read | `output/<JIRA-ID>/00-jira-story.md` | people (the source) |
+| One document per step | `output/<JIRA-ID>/01-requirements.md` ... `08-pr-description.md` | people, reviewers |
+| Execution report (index, models, tools, human decisions) | `output/<JIRA-ID>/09-execution-report.md` | people, demo |
+| Token table and token-policy events of the run | inside `09-execution-report.md` | people |
+| Raw hook logs | `.claude/logs/token-usage.log`, `token-events.log` (git-ignored) | audit |
+
+### Project structure
+
+```
+.claude/
+  agents/        master-sdlc + step1..step9 + story-creator (runs before the steps) (header: model, tools, skills, output; body: workflow only)
+  skills/        4 reusable checklists (allowed-tools: Read)
+  rules/         human-in-the-loop, not-found, output-document, pr-ownership
+  commands/      run-pipeline (variables: STORY, PIPELINE_FILE, PROFILE_FILE, OUTPUT_DIR, TOKEN_VAR), create-story (variables: SUMMARY, DESCRIPTION, AC, PARENT, TYPE)
+  config/        pipeline.yml, app-profile.yml, token-policy.json
+  hooks/         before-hook.js (BEFORE: token rules, commit secret check)
+                 after-hook.js  (AFTER: token rules, doc-drift warning)
+  logs/          token-usage.log, token-events.log (written by the hooks, git-ignored)
+  tools/         secret-scan.sh, skills-check.sh, token-table.js, token-policy.js  (helpers, not hooks)
+  templates/     one output template per document
+  settings.json  hook registration and permissions
+.mcp.json        atlassian, github
+output/          one folder per Jira ID: all documents of a run, numbered 00 to 09
+artifacts/       project evidence: definition, agents, info, workflow, screenshots, links, history
+scripts/         effective-config.js, check-doc-counts.js, build.js, deploy-local.js
 ```
 
-| Layer | Where | Purpose |
-|---|---|---|
-| Command | `.claude/commands/run-pipeline.md` | One-command start |
-| Agents | `.claude/agents/` | master + 8 step agents |
-| Skills | `.claude/skills/` | `placeholder-verifier`, `git-metadata-reader` |
-| Rules / instructions | `.claude/rules/`, `.claude/instructions/` | Not Found, human-in-the-loop, security, conventions |
-| Hooks | `.claude/settings.json` | Before: commit secret guard · After: doc-drift check · Stop: doc-drift |
-| MCP | `.mcp.json` | Atlassian and GitHub |
-| Config | `.claude/config/app-profile.yml` | Single source of app facts |
+### CI
 
-Traceability: `generatedDocs/trace-log.md` · Handoff: `generatedDocs/handoff.md`
+`.github/workflows/ci.yml` runs `npm test` on Ubuntu and Windows with Node 20 and 22, then `skills-check.sh` and the documented test-count check.
+
+### Quality gates
+
+```bash
+npm run verify     # skills-check (every skill and agent header is complete) + test count in the verification report is current
+```
+
+Workflow diagram, hooks and risky operations: `artifacts/03-workflow.md` and `artifacts/07-other-evidence.md`. Traceability: `artifacts/history/trace-log.md`.
 
 ## Build and deploy
 ```bash
@@ -125,4 +186,4 @@ npm run build         # runs the tests, then creates dist/claude-doc-sync-<versi
 npm run deploy:local  # installs the artifact into .deploy/ and smoke-tests the installed CLI
 npm run release       # build + deploy:local
 ```
-Gherkin test cases: `features/placeholder-sync.feature`; traceability to automated tests: `generatedDocs/test-cases.md`.
+Gherkin test cases: `features/placeholder-sync.feature`; traceability to automated tests: `artifacts/history/test-cases.md`.

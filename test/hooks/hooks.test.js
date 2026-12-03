@@ -8,8 +8,8 @@ const path = require('node:path');
 const { spawnSync } = require('node:child_process');
 
 const root = path.resolve(__dirname, '..', '..');
-const guard = path.join(root, '.claude/hooks/scripts/pre-commit-secret-guard.sh');
-const validator = path.join(root, '.claude/hooks/scripts/validate-skills.sh');
+const guard = path.join(root, '.claude/tools/secret-scan.sh');
+const validator = path.join(root, '.claude/tools/skills-check.sh');
 // On Windows a bare 'bash' can be a broken WSL stub, so look for Git Bash first.
 function findBash() {
   if (process.platform !== 'win32') return 'bash';

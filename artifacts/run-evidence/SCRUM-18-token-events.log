@@ -1,0 +1,22 @@
+2026-11-16T14:31:03.039Z tool_result_large warn Write Write returned about 6597 tokens (limit 4000). Narrow the command or use Grep with a limit.
+2026-11-16T14:34:37.731Z tool_result_large warn Write Write returned about 4291 tokens (limit 4000). Narrow the command or use Grep with a limit.
+2026-11-16T14:38:19.399Z duplicate_call decline Read Read was called with this exact input 3 times (limit 2). Reuse the earlier result.
+2026-11-16T14:38:21.483Z tool_result_large warn Read Read returned about 5354 tokens (limit 4000). Narrow the command or use Grep with a limit.
+2026-11-16T14:39:30.480Z tool_result_large warn Write Write returned about 16354 tokens (limit 4000). Narrow the command or use Grep with a limit.
+2026-11-16T14:39:30.481Z tool_result_huge decline Write Write returned about 16354 tokens (limit 12000). Discard this result and repeat the call with a narrower command or a li
+2026-11-16T14:40:27.852Z duplicate_call decline Read Read was called with this exact input 3 times (limit 2). Reuse the earlier result.
+2026-11-16T14:42:18.466Z tool_result_large warn Write Write returned about 12171 tokens (limit 4000). Narrow the command or use Grep with a limit.
+2026-11-16T14:42:18.467Z tool_result_huge decline Write Write returned about 12171 tokens (limit 12000). Discard this result and repeat the call with a narrower command or a li
+2026-11-16T14:46:16.241Z tool_result_large warn Write Write returned about 12383 tokens (limit 4000). Narrow the command or use Grep with a limit.
+2026-11-16T14:46:16.241Z tool_result_huge decline Write Write returned about 12383 tokens (limit 12000). Discard this result and repeat the call with a narrower command or a li
+2026-11-16T14:50:29.611Z tool_result_large warn Bash Bash returned about 4119 tokens (limit 4000). Narrow the command or use Grep with a limit.
+2026-11-16T14:51:53.187Z tool_result_large warn Write Write returned about 5515 tokens (limit 4000). Narrow the command or use Grep with a limit.
+2026-11-16T14:53:36.037Z tool_result_large warn Bash Bash returned about 5056 tokens (limit 4000). Narrow the command or use Grep with a limit.
+2026-11-16T14:57:31.786Z tool_result_large warn Write Write returned about 11979 tokens (limit 4000). Narrow the command or use Grep with a limit.
+2026-11-16T14:58:57.326Z duplicate_call decline Read Read was called with this exact input 3 times (limit 2). Reuse the earlier result.
+2026-11-16T15:03:51.429Z tool_result_large warn Write Write returned about 7188 tokens (limit 4000). Narrow the command or use Grep with a limit.
+2026-11-16T15:06:17.260Z duplicate_call decline Read Read was called with this exact input 3 times (limit 2). Reuse the earlier result.
+2026-11-16T15:06:17.389Z duplicate_call decline Read Read was called with this exact input 3 times (limit 2). Reuse the earlier result.
+2026-11-16T15:06:17.471Z duplicate_call decline Read Read was called with this exact input 3 times (limit 2). Reuse the earlier result.
+2026-11-16T15:06:17.478Z duplicate_call decline Read Read was called with this exact input 3 times (limit 2). Reuse the earlier result.
+2026-11-16T15:18:11.160Z duplicate_call decline Read Read was called with this exact input 4 times (limit 2). Reuse the earlier result.

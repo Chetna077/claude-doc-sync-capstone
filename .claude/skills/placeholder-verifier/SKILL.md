@@ -1,6 +1,7 @@
 ---
 name: placeholder-verifier
 description: Checks whether a candidate value for a {{Placeholder}} token is actually traceable to a real source before it gets accepted, instead of trusting it at face value.
+allowed-tools: Read
 ---
 
 # Placeholder Verifier
@@ -22,5 +23,5 @@ never a value carried over from a different repo or a previous run.
 ## When to use this skill
 
 Any time a resolver in `src/resolvers/` is being written or reviewed, and
-any time `generatedDocs/code-review.md` needs to check whether a specific
+any time the code review document needs to check whether a specific
 field's value is actually justified by real data.
