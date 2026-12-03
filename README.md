@@ -35,13 +35,16 @@ prints `Error: ...` to stderr and exits `1`.
 | `{{Author}}` | `package.json` → `author` |
 | `{{License}}` | `package.json` → `license` |
 | `{{LastCommitDate}}` | `git log -1 --format=%cI` |
-| `{{LastCommitAuthor}}` | `git log -1 --format=%an` |
+| `{{last_commit_author}}` | `git log -1 --format=%an` |
+| `{{LastCommitAuthor}}` | Alias of `{{last_commit_author}}`: `git log -1 --format=%an` |
 
 Any other `{{Token}}` in the template is left as `Not Found` — it's not an
 error, just unverifiable.
 
 Notes on behaviour:
 
+- Placeholder names are case-sensitive. `{{LAST_COMMIT_AUTHOR}}` is not
+  recognised and is left as `Not Found`.
 - Only exact `{{Name}}` tokens (letters, digits and underscore, no spaces)
   are recognised. `{{ Name }}` is left unchanged in the output and is not
   counted.

@@ -15,4 +15,4 @@
 ## Repository
 
 - Last commit date: {{LastCommitDate}}
-- Last commit author: {{LastCommitAuthor}}
+- Last commit author: {{last_commit_author}}

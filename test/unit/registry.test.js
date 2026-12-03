@@ -14,10 +14,11 @@ const EXPECTED_NAMES = [
   'Author',
   'License',
   'LastCommitDate',
+  'last_commit_author',
   'LastCommitAuthor',
 ];
 
-test('registry: contains exactly the ten documented placeholders', () => {
+test('registry: contains exactly the eleven documented placeholders (LastCommitAuthor is an alias)', () => {
   assert.deepEqual(Object.keys(registry).sort(), [...EXPECTED_NAMES].sort());
 });
 
