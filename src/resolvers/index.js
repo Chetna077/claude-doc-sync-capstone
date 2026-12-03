@@ -17,6 +17,8 @@ const registry = {
   Author: (ctx) => pkgResolvers.author(ctx.pkg),
   License: (ctx) => pkgResolvers.license(ctx.pkg),
   LastCommitDate: (ctx) => gitResolvers.lastCommitDate(ctx.repoPath),
+  last_commit_author: (ctx) => gitResolvers.lastCommitAuthor(ctx.repoPath),
+  // Alias kept for existing templates; same resolver as last_commit_author.
   LastCommitAuthor: (ctx) => gitResolvers.lastCommitAuthor(ctx.repoPath),
 };
 

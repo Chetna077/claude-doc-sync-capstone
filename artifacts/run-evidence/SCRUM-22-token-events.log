@@ -1,0 +1,10 @@
+2026-12-03T10:11:32.290Z approve_atlassian_write ask mcp__atlassian__createJiraIssue mcp__atlassian__createJiraIssue writes to Jira or Confluence. Human approval required.
+2026-12-03T10:24:19.822Z done_atlassian_write warn mcp__atlassian__createJiraIssue Risky operation was executed: mcp__atlassian__createJiraIssue writes to Jira or Confluence. Recorded after the human app
+2026-12-03T10:30:13.095Z duplicate_call decline Read Read was called with this exact input 3 times (limit 2). Reuse the earlier result.
+2026-12-03T10:30:18.687Z duplicate_call decline Read Read was called with this exact input 4 times (limit 2). Reuse the earlier result.
+2026-12-03T10:44:24.116Z duplicate_call decline Read Read was called with this exact input 5 times (limit 2). Reuse the earlier result.
+2026-12-03T11:06:44.640Z duplicate_call decline Read Read was called with this exact input 3 times (limit 2). Reuse the earlier result.
+2026-12-03T11:06:45.122Z duplicate_call decline Read Read was called with this exact input 3 times (limit 2). Reuse the earlier result.
+2026-12-03T11:45:07.576Z tool_result_large warn Bash Bash returned about 4312 tokens (limit 4000). Narrow the command or use Grep with a limit.
+2026-12-03T11:46:52.843Z duplicate_call decline Read Read was called with this exact input 9 times (limit 8). Reuse the earlier result.
+2026-12-03T11:48:57.506Z duplicate_call decline Read Read was called with this exact input 10 times (limit 8). Reuse the earlier result.
